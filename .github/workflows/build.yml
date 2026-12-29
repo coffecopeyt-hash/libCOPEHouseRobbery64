@@ -10,8 +10,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unpack source zip (for uploads made from a phone)
-        run: if [ -f COPE_House_Robbery.zip ]; then unzip -o COPE_House_Robbery.zip; fi
+      - name: Unpack source zip
+        run: |
+          for z in *.zip; do if [ -f "$z" ]; then unzip -oq "$z"; fi; done
+          if [ ! -f Android.mk ]; then
+            f=$(find . -name Android.mk | head -n 1)
+            if [ -z "$f" ]; then echo "Source not found. Upload the zip."; ls -R; exit 1; fi
+            cp -a "$(dirname "$f")"/. .
+          fi
 
       - name: Host tests
         run: |
